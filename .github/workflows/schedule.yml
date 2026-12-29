@@ -1,0 +1,35 @@
+name: Daily WhatsApp Channel Bot
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run bot
+        env:
+          WA_CHANNEL_WEBHOOK_URL: ${{ secrets.WA_CHANNEL_WEBHOOK_URL }}
+          WA_CHANNEL_ID: ${{ secrets.WA_CHANNEL_ID }}
+        run: python bot.py
+
+      - name: Save updated schedule
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add daily_schedule_no_prayers.json
+          git diff --staged --quiet || git commit -m "Mark post as posted"
+          git push
